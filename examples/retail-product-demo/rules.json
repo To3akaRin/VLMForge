@@ -1,0 +1,56 @@
+[
+  {
+    "id": "sku_required",
+    "severity": "critical",
+    "description": "SKU must be present and copied from the case variables.",
+    "logic": {"!!": [{"var": "sku"}]}
+  },
+  {
+    "id": "footwear_category_consistency",
+    "severity": "critical",
+    "description": "Only sneakers may be marked as footwear.",
+    "logic": {
+      "if": [
+        {"==": [{"var": "category"}, "sneakers"]},
+        {"===": [{"var": "is_footwear"}, true]},
+        {"===": [{"var": "is_footwear"}, false]}
+      ]
+    }
+  },
+  {
+    "id": "footwear_fit_not_applicable",
+    "severity": "critical",
+    "description": "Footwear does not use the apparel fit taxonomy.",
+    "logic": {
+      "if": [
+        {"var": "is_footwear"},
+        {"==": [{"var": "fit"}, "not_applicable"]},
+        {"!=": [{"var": "fit"}, "not_applicable"]}
+      ]
+    }
+  },
+  {
+    "id": "sneakers_have_outsole",
+    "severity": "warning",
+    "description": "Sneaker extraction should identify an outsole.",
+    "logic": {
+      "if": [
+        {"==": [{"var": "category"}, "sneakers"]},
+        {"in": ["outsole", {"var": "parts"}]},
+        true
+      ]
+    }
+  },
+  {
+    "id": "striped_only_on_visible_apparel",
+    "severity": "warning",
+    "description": "The striped label is expected only for shirts in this flagship fixture.",
+    "logic": {
+      "if": [
+        {"==": [{"var": "pattern"}, "striped"]},
+        {"==": [{"var": "category"}, "shirt"]},
+        true
+      ]
+    }
+  }
+]

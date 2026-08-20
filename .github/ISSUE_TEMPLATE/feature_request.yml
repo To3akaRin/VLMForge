@@ -1,0 +1,40 @@
+name: Feature request
+description: Propose a scoped improvement with acceptance criteria.
+title: "[Feature]: "
+labels: ["enhancement", "needs-spec"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem
+      description: Who is blocked, and what decision can they not make today?
+    validations:
+      required: true
+  - type: textarea
+    id: terms
+    attributes:
+      label: Terms, boundaries, and exceptions
+      description: Define ambiguous business terms and explicit non-goals.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
+  - type: checkboxes
+    id: invariants
+    attributes:
+      label: Evaluation invariants
+      options:
+        - label: Unknown cost is not treated as zero.
+        - label: Schema/Critical failures are not overridden by subjective scores.
+        - label: Paid requests are not automatically retried after ambiguous dispatch.

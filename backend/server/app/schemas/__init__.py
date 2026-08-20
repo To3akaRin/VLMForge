@@ -1,0 +1,1 @@
+"""API Pydantic Schema。"""

@@ -1,0 +1,59 @@
+[project]
+name = "vlmforge"
+version = "0.1.0"
+description = "基于私有图片、JSON Schema 与业务规则的 VLM 选型评测内核"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { file = "LICENSE" }
+authors = [{ name = "VLMForge contributors" }]
+dependencies = [
+  "httpx>=0.28,<1",
+  "jsonschema[format]>=4.23,<5",
+  "pillow>=11,<13",
+  "pydantic>=2.10,<3",
+  "pyyaml>=6,<7",
+  "typer>=0.15,<1",
+]
+
+[dependency-groups]
+dev = [
+  "mypy>=1.14",
+  "pytest>=8.3",
+  "pytest-asyncio>=0.25",
+  "pytest-cov>=6.0",
+  "ruff>=0.9",
+  "types-jsonschema>=4.23",
+  "types-pyyaml>=6",
+]
+
+[project.scripts]
+vlmforge = "vlmforge.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/To3akaRin/VLMForge"
+Repository = "https://github.com/To3akaRin/VLMForge"
+Issues = "https://github.com/To3akaRin/VLMForge/issues"
+Documentation = "https://github.com/To3akaRin/VLMForge#readme"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vlmforge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true

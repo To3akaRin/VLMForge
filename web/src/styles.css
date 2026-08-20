@@ -1,0 +1,256 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color: #111827;
+    background: #ffffff;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-width: 320px;
+    background: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: #ffffff;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline: none;
+  }
+
+  :focus-visible {
+    box-shadow: 0 0 0 3px rgb(11 92 255 / 24%);
+  }
+
+  ::selection {
+    color: #071827;
+    background: #dce8ff;
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply fixed left-4 top-4 z-[100] -translate-y-20 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-primary shadow-overlay transition-transform focus:translate-y-0;
+  }
+
+  .app-sidebar {
+    @apply fixed inset-y-0 left-0 z-50 flex w-[212px] flex-col bg-sidebar text-slate-200 transition-[width,transform] duration-200;
+    background-image: radial-gradient(circle at 85% 20%, rgb(18 63 95 / 35%), transparent 28%);
+  }
+
+  .sidebar-link {
+    @apply flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-200 transition-colors hover:bg-white/[0.07] hover:text-white;
+  }
+
+  .sidebar-link-active {
+    @apply bg-[#0B4FD8] text-white hover:bg-[#0B4FD8];
+  }
+
+  .mobile-header {
+    @apply sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-white px-4;
+  }
+
+  .replay-banner {
+    @apply flex min-h-8 items-center gap-2 border-b border-[#C9DAFF] bg-[#EDF3FF] px-4 py-1.5 text-xs font-medium text-[#1549A0];
+  }
+
+  .toast {
+    @apply fixed bottom-5 left-1/2 z-[80] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-sidebar px-4 py-3 text-sm font-medium text-white shadow-overlay;
+  }
+
+  .page {
+    @apply mx-auto w-full max-w-[1600px];
+  }
+
+  .page-header {
+    @apply flex min-h-[108px] items-end justify-between gap-5 border-b border-line px-6 pb-5 pt-6 lg:px-8;
+  }
+
+  .page-header-compact {
+    @apply flex min-h-[86px] items-center justify-between gap-4 border-b border-line px-6 py-4 lg:px-8;
+  }
+
+  .breadcrumb {
+    @apply mb-3 flex items-center gap-2.5 text-xs font-medium text-muted;
+  }
+
+  .page-title {
+    @apply text-[27px] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[30px];
+  }
+
+  .page-subtitle {
+    @apply mt-1.5 max-w-3xl text-sm leading-6 text-muted;
+  }
+
+  .primary-button,
+  .secondary-button,
+  .danger-button,
+  .ghost-button {
+    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .primary-button {
+    @apply bg-primary text-white hover:bg-[#064EDB];
+  }
+
+  .secondary-button {
+    @apply border border-[#AEB6C3] bg-white text-ink hover:border-[#7F8998] hover:bg-canvas;
+  }
+
+  .danger-button {
+    @apply border border-danger bg-white text-danger hover:bg-[#FFF4F4];
+  }
+
+  .ghost-button {
+    @apply text-primary hover:bg-[#EDF3FF];
+  }
+
+  .icon-button {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-transparent text-muted transition-colors hover:border-line hover:bg-canvas hover:text-ink;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-[13px] font-semibold text-ink;
+  }
+
+  .field-help {
+    @apply mt-1.5 text-xs leading-5 text-muted;
+  }
+
+  .input,
+  .select,
+  .textarea {
+    @apply w-full rounded-lg border border-line bg-white text-sm text-ink transition-colors placeholder:text-[#9AA3B0] hover:border-[#AAB3C0] focus:border-primary;
+  }
+
+  .input,
+  .select {
+    @apply h-10 px-3;
+  }
+
+  .textarea {
+    @apply min-h-24 resize-y px-3 py-2.5;
+  }
+
+  .panel {
+    @apply border border-line bg-white;
+    border-radius: 10px;
+  }
+
+  .section-label {
+    @apply text-sm font-semibold text-ink;
+  }
+
+  .table-scroll {
+    @apply overflow-x-auto border border-line;
+    border-radius: 8px;
+  }
+
+  .data-table {
+    @apply w-full min-w-[720px] border-collapse text-left text-[13px];
+  }
+
+  .data-table th {
+    @apply whitespace-nowrap border-b border-line bg-canvas px-4 py-2.5 text-xs font-semibold text-muted;
+  }
+
+  .data-table td {
+    @apply whitespace-nowrap border-b border-line px-4 py-3 text-ink;
+  }
+
+  .data-table tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .data-table tbody tr {
+    @apply transition-colors hover:bg-[#FAFBFE];
+  }
+
+  .status-dot {
+    @apply inline-block h-2.5 w-2.5 rounded-full;
+  }
+
+  .status-label {
+    @apply inline-flex items-center gap-2 text-[13px] font-semibold;
+  }
+
+  .tab-list {
+    @apply flex min-w-max border-b border-line bg-white;
+  }
+
+  .tab-button {
+    @apply relative inline-flex h-14 items-center gap-2 px-6 text-sm font-medium text-muted transition-colors hover:text-ink;
+  }
+
+  .tab-button-active {
+    @apply text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary;
+  }
+
+  .mono-block {
+    @apply overflow-auto whitespace-pre rounded-lg border border-line bg-white p-4 font-mono text-xs leading-5 text-[#1D2838];
+  }
+
+  .empty-state {
+    @apply flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center;
+  }
+
+  .metric-number {
+    @apply font-mono text-xl font-semibold tracking-[-0.02em] text-ink;
+  }
+
+  .metric-label {
+    @apply mt-1 text-xs font-medium text-muted;
+  }
+
+  .sr-only {
+    @apply absolute h-px w-px overflow-hidden whitespace-nowrap p-0;
+    clip: rect(0, 0, 0, 0);
+    border-width: 0;
+  }
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

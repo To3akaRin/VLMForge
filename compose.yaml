@@ -1,0 +1,163 @@
+name: vlmforge
+
+x-vlmforge-app: &vlmforge-app
+  build:
+    context: .
+    dockerfile: backend/server/Dockerfile
+  restart: unless-stopped
+  environment: &vlmforge-environment
+    VLMFORGE_ENVIRONMENT: ${VLMFORGE_ENVIRONMENT:-development}
+    VLMFORGE_BIND_HOST: 0.0.0.0
+    VLMFORGE_BIND_PORT: 8000
+    VLMFORGE_CORS_ORIGINS: '${VLMFORGE_CORS_ORIGINS:-["http://localhost:4173","http://127.0.0.1:4173"]}'
+    VLMFORGE_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-vlmforge}:${POSTGRES_PASSWORD:-CHANGE_ME_LOCAL_POSTGRES_PASSWORD}@vlmforge-postgres:5432/${POSTGRES_DB:-vlmforge}
+    VLMFORGE_CHECKPOINT_DATABASE_URL: postgresql://${POSTGRES_USER:-vlmforge}:${POSTGRES_PASSWORD:-CHANGE_ME_LOCAL_POSTGRES_PASSWORD}@vlmforge-postgres:5432/${POSTGRES_DB:-vlmforge}?connect_timeout=5
+    VLMFORGE_DATABASE_CONNECT_TIMEOUT_SECONDS: ${VLMFORGE_DATABASE_CONNECT_TIMEOUT_SECONDS:-5}
+    VLMFORGE_DATABASE_CONNECT_RETRIES: ${VLMFORGE_DATABASE_CONNECT_RETRIES:-12}
+    VLMFORGE_DATABASE_RETRY_DELAY_SECONDS: ${VLMFORGE_DATABASE_RETRY_DELAY_SECONDS:-1}
+    VLMFORGE_REDIS_URL: redis://vlmforge-redis:6379/0
+    VLMFORGE_MINIO_ENDPOINT: vlmforge-minio:9000
+    VLMFORGE_MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-CHANGE_ME_LOCAL_MINIO_USER}
+    VLMFORGE_MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-CHANGE_ME_LOCAL_MINIO_PASSWORD}
+    VLMFORGE_MINIO_SECURE: "false"
+    VLMFORGE_MINIO_BUCKET: ${VLMFORGE_MINIO_BUCKET:-vlmforge}
+    VLMFORGE_MAX_UPLOAD_BYTES: ${VLMFORGE_MAX_UPLOAD_BYTES:-268435456}
+    VLMFORGE_MAX_DATASET_UNCOMPRESSED_BYTES: ${VLMFORGE_MAX_DATASET_UNCOMPRESSED_BYTES:-1073741824}
+    VLMFORGE_SSE_HEARTBEAT_SECONDS: ${VLMFORGE_SSE_HEARTBEAT_SECONDS:-15}
+    VLMFORGE_SSE_POLL_SECONDS: ${VLMFORGE_SSE_POLL_SECONDS:-1}
+    VLMFORGE_STARTUP_DEPENDENCY_CHECKS: "true"
+    VLMFORGE_LOG_CONSOLE_ENABLED: ${VLMFORGE_LOG_CONSOLE_ENABLED:-true}
+    VLMFORGE_LOG_CONSOLE_LEVEL: ${VLMFORGE_LOG_CONSOLE_LEVEL:-INFO}
+    VLMFORGE_LOG_FILE_ENABLED: ${VLMFORGE_LOG_FILE_ENABLED:-true}
+    VLMFORGE_LOG_FILE_LEVEL: ${VLMFORGE_LOG_FILE_LEVEL:-INFO}
+    VLMFORGE_LOG_FILE_PATH: /app/logs
+    VLMFORGE_LOG_ROTATION: ${VLMFORGE_LOG_ROTATION:-10 MB}
+    VLMFORGE_LOG_RETENTION: ${VLMFORGE_LOG_RETENTION:-7 days}
+    OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    OPENAI_COMPATIBLE_API_KEY: ${OPENAI_COMPATIBLE_API_KEY:-}
+  volumes:
+    - vlmforge-logs:/app/logs
+  depends_on:
+    vlmforge-postgres:
+      condition: service_healthy
+    vlmforge-redis:
+      condition: service_healthy
+    vlmforge-minio:
+      condition: service_healthy
+
+services:
+  vlmforge-postgres:
+    image: postgres:17.10-alpine3.23
+    container_name: vlmforge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vlmforge}
+      POSTGRES_USER: ${POSTGRES_USER:-vlmforge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_LOCAL_POSTGRES_PASSWORD}
+    volumes:
+      - vlmforge-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  vlmforge-redis:
+    image: redis:7.4.10-alpine
+    container_name: vlmforge-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - vlmforge-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  vlmforge-minio:
+    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
+    container_name: vlmforge-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-CHANGE_ME_LOCAL_MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-CHANGE_ME_LOCAL_MINIO_PASSWORD}
+    volumes:
+      - vlmforge-minio-data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  vlmforge-migration:
+    <<: *vlmforge-app
+    container_name: vlmforge-migration
+    restart: "no"
+    command: ["alembic", "-c", "alembic.ini", "upgrade", "head"]
+
+  vlmforge-api:
+    <<: *vlmforge-app
+    container_name: vlmforge-api
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    depends_on:
+      vlmforge-migration:
+        condition: service_completed_successfully
+      vlmforge-redis:
+        condition: service_healthy
+      vlmforge-minio:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  vlmforge-worker:
+    <<: *vlmforge-app
+    container_name: vlmforge-worker
+    command: ["arq", "app.worker.settings.WorkerSettings"]
+    depends_on:
+      vlmforge-migration:
+        condition: service_completed_successfully
+      vlmforge-redis:
+        condition: service_healthy
+      vlmforge-minio:
+        condition: service_healthy
+
+  vlmforge-web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    container_name: vlmforge-web
+    restart: unless-stopped
+    ports:
+      - "4173:80"
+    depends_on:
+      vlmforge-api:
+        condition: service_healthy
+
+volumes:
+  vlmforge-postgres-data:
+    name: vlmforge-postgres-data
+  vlmforge-redis-data:
+    name: vlmforge-redis-data
+  vlmforge-minio-data:
+    name: vlmforge-minio-data
+  vlmforge-logs:
+    name: vlmforge-logs

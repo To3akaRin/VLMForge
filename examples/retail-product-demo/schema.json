@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vlmforge.dev/schemas/retail-product-v1.json",
+  "title": "Retail product attributes",
+  "type": "object",
+  "required": [
+    "sku",
+    "category",
+    "primary_color",
+    "pattern",
+    "fit",
+    "is_footwear",
+    "parts"
+  ],
+  "properties": {
+    "sku": {
+      "type": "string",
+      "pattern": "^DEMO-[0-9]{3}$"
+    },
+    "category": {
+      "type": "string",
+      "enum": ["hoodie", "dress", "shirt", "sneakers", "unknown"]
+    },
+    "primary_color": {
+      "type": "string",
+      "enum": ["navy", "red", "blue", "green", "white", "multicolor", "unknown"]
+    },
+    "pattern": {
+      "type": "string",
+      "enum": ["solid", "striped", "unknown"]
+    },
+    "fit": {
+      "type": "string",
+      "enum": ["regular", "relaxed", "slim", "unknown", "not_applicable"]
+    },
+    "is_footwear": {
+      "type": "boolean"
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "hood",
+          "drawstring",
+          "sleeve",
+          "bodice",
+          "skirt",
+          "collar",
+          "button_placket",
+          "upper",
+          "laces",
+          "outsole"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}
