@@ -231,6 +231,8 @@ curl -sS -i "$BASE_URL/health/ready"
 | 422 | `42210` | ZIP、目录契约、路径、图片、Schema、规则或 cases 无效 |
 | 422 | `42200` | 缺少 `file` 等请求格式错误 |
 
+ZIP 成员 CRC 校验失败时也返回 HTTP 422 / `42210`，消息为 `ZIP 文件内容损坏: <文件名>`；请重新生成或下载 ZIP 后重试。
+
 ```bash
 curl -sS -X POST "$BASE_URL/api/v1/datasets/validate" \
   -F 'file=@./retail-dataset.zip;type=application/zip'

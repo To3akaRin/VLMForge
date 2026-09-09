@@ -134,6 +134,16 @@ def test_safe_extract_zip_extracts_valid_archive(tmp_path: Path) -> None:
     assert (output / "dataset/nested").is_dir()
 
 
+def test_safe_extract_zip_rejects_corrupt_crc(tmp_path: Path) -> None:
+    archive = tmp_path / "corrupt.zip"
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_STORED) as handle:
+        handle.writestr("dataset.yaml", b"original-content")
+    archive.write_bytes(archive.read_bytes().replace(b"original-content", b"modified-content"))
+
+    with pytest.raises(DatasetError, match="ZIP 文件内容损坏"):
+        safe_extract_zip(archive, tmp_path / "output")
+
+
 def test_dataset_rejects_symlink_escape_and_corrupt_image(tmp_path: Path) -> None:
     _write_dataset(tmp_path)
     outside = tmp_path.parent / "outside.png"

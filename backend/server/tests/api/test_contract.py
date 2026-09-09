@@ -1,10 +1,44 @@
 from __future__ import annotations
 
+import io
+import zipfile
+
 import httpx
 import pytest
 
 from app.config.settings import Settings
+from app.core.container import AppContainer
 from app.main import create_app
+
+
+@pytest.mark.asyncio
+async def test_corrupt_dataset_zip_returns_validation_error() -> None:
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_STORED) as handle:
+        handle.writestr("dataset.yaml", b"original-content")
+    corrupted = archive.getvalue().replace(b"original-content", b"modified-content")
+    settings = Settings(log_file_enabled=False, startup_dependency_checks=False)
+    container = AppContainer.build(settings)
+    app = create_app(
+        settings,
+        container=container,
+        run_startup_checks=False,
+    )
+    app.state.container = container
+    transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    try:
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.post(
+                "/api/v1/datasets/validate",
+                files={"file": ("corrupt.zip", corrupted, "application/zip")},
+            )
+    finally:
+        await container.close()
+
+    assert response.status_code == 422
+    assert response.json()["code"] == 42210
+    assert response.json()["status"] is False
+    assert "ZIP 文件内容损坏" in response.json()["msg"]
 
 
 @pytest.mark.asyncio

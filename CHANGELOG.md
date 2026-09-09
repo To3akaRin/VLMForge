@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- 修复数据集 ZIP 解压时 CRC 校验失败被当作服务器内部错误的问题，现返回 HTTP 422 / `42210`，并提示损坏文件名。
+
 ## [0.1.0] - 2026-08-20
 
 ### Added

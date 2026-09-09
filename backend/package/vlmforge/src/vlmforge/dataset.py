@@ -329,8 +329,11 @@ def safe_extract_zip(
                 target.mkdir(parents=True, exist_ok=True)
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
-            with handle.open(info) as source, target.open("xb") as output:
-                shutil.copyfileobj(source, output, length=1024 * 1024)
+            try:
+                with handle.open(info) as source, target.open("xb") as output:
+                    shutil.copyfileobj(source, output, length=1024 * 1024)
+            except zipfile.BadZipFile as exc:
+                raise DatasetError(f"ZIP 文件内容损坏: {info.filename}") from exc
     return destination_path.resolve(strict=True)
 
 
